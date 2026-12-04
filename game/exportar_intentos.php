@@ -476,7 +476,7 @@ hv_cabecera('Exportar intentos de casos clínicos', 'Descarga en CSV cada intent
                 <div class="hv-tarjeta-encabezado px-0 pt-0"><i class="bi bi-info-circle me-2 text-primary"></i>Qué contiene</div>
                 <p>Cada intento de un caso clínico, terminado o abandonado (si el alumno lo continúa después, es el mismo intento). Las columnas principales:</p>
                 <ul class="small">
-                    <li><strong>Contexto y resultado:</strong> caso, sistema, complejidad (1-4), modo Residente o Adscrito, minutos, sesiones, victoria, puntaje, estrellas y pistas.</li>
+                    <li><strong>Contexto y resultado:</strong> caso, sistema, complejidad (1-4), modo Interno, Residente o Adscrito, minutos, sesiones, victoria, puntaje, estrellas y pistas.</li>
                     <li><strong>Recolección de datos:</strong> dominios de la anamnesis cubiertos y faltantes, regiones exploradas, estudios pedidos y cuántos eran pertinentes, anotaciones de la libreta.</li>
                     <li><strong>Representación del problema:</strong> calidad del resumen en una línea, hipótesis (posición, si es el diagnóstico correcto, un diferencial del caso u otra, datos a favor y en contra).</li>
                     <li><strong>Diagnóstico:</strong> cada intento con la opción elegida, si fue un diferencial del caso o un distractor, la seguridad declarada y la calibración.</li>
