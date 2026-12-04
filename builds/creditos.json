@@ -1,7 +1,7 @@
 {
-    "revision": 3,
+    "revision": 5,
     "titulo": "Hospital Virtual FacMed",
-    "subtitulo": "Desafío Clínico",
+    "subtitulo": "Reto Clínico",
     "apoyo": "Proyecto apoyado por la Secihti en el marco de la Convocatoria Ciencia Básica y de Frontera 2025. No. de proyecto: CBF-2025-I-4476. 2025 - 2026.",
     "lugarFecha": "México, 2026",
     "secciones": [
@@ -16,8 +16,8 @@
                     "cargo": "Rector"
                 },
                 {
-                    "nombre": "Dra. Patricia Dolores Dávila Aranda",
-                    "cargo": "Secretaria General"
+                    "nombre": "Dr. Javier de la Fuente Hernández",
+                    "cargo": "Secretario General"
                 },
                 {
                     "nombre": "Mtro. Hugo Alejandro Concha Cantú",
@@ -36,7 +36,7 @@
                     "cargo": "Secretario de Servicio y Atención a la Comunidad Universitaria"
                 },
                 {
-                    "nombre": "Lic. Raúl Arsenio Aguilar Tamayo",
+                    "nombre": "Dr. Manuel Palma Rangel",
                     "cargo": "Secretario de Prevención y Apoyo a la Movilidad y Seguridad Universitaria"
                 },
                 {
@@ -58,6 +58,14 @@
                 {
                     "nombre": "Mtro. Néstor Martínez Cristo",
                     "cargo": "Coordinador de Proyectos Especiales de la Rectoría"
+                },
+                {
+                    "nombre": "Lic. Héctor Mauricio López Velázquez",
+                    "cargo": "Director General de Comunicación Social"
+                },
+                {
+                    "nombre": "Lic. Enrique del Val Blanco",
+                    "cargo": "Coordinador de Planeación, Evaluación y Simplificación de la Gestión Institucional"
                 }
             ]
         },
@@ -80,7 +88,7 @@
                     "cargo": "División de Estudios de Posgrado"
                 },
                 {
-                    "nombre": "Dr. Andrés Castell Rodríguez",
+                    "nombre": "Dra. Ingeborg Dorothea Becker Fauser",
                     "cargo": "División de Investigación"
                 },
                 {
@@ -92,9 +100,8 @@
                     "cargo": "Secretaría de Educación Médica"
                 },
                 {
-                    "nombre": "Dr. Guillermo Hideo Wakida Kusonoki",
-                    "cargo": "Secretaría de Enseñanza Clínica, Internado Médico y Servicio Social",
-                    "revisar": "Apellido escrito «Kusonoki» aquí y «Kuzunoki» en Simulación clínica"
+                    "nombre": "Dr. Felipe Velázquez Canchola",
+                    "cargo": "Secretaría de Enseñanza Clínica, Internado Médico y Servicio Social"
                 },
                 {
                     "nombre": "Dra. María de los Ángeles Fernández Altuna",
@@ -105,7 +112,7 @@
                     "cargo": "Secretaría del Sistema Universidad Abierta y Educación a Distancia"
                 },
                 {
-                    "nombre": "C.P. Pedro Colío Martínez",
+                    "nombre": "C.P. Pedro Colio Martínez",
                     "cargo": "Secretaría Administrativa"
                 },
                 {
@@ -117,7 +124,7 @@
                     "cargo": "Secretaría de Planeación y Desarrollo Institucional"
                 },
                 {
-                    "nombre": "Dr. Juan Miranda Ríos",
+                    "nombre": "Dr. León David Islas Suárez",
                     "cargo": "Licenciatura en Investigación Biomédica Básica"
                 },
                 {
@@ -125,11 +132,11 @@
                     "cargo": "Licenciatura en Fisioterapia"
                 },
                 {
-                    "nombre": "Dra. Ana Flisser Steinbruch",
+                    "nombre": "Dra. Marcia Hiriart Urdanivia",
                     "cargo": "Plan de Estudios Combinados en Medicina"
                 },
                 {
-                    "nombre": "Dra. Susana Castro Obregón",
+                    "nombre": "Dr. Jaime Iván Velasco Velázquez",
                     "cargo": "Licenciatura en Neurociencias"
                 },
                 {
@@ -149,7 +156,7 @@
                     "cargo": "Coordinación de Servicios a la Comunidad"
                 },
                 {
-                    "nombre": "Mtra. Karen Paola Corona Menez",
+                    "nombre": "Mtra. Liliana Garrido Gutiérrez",
                     "cargo": "Coordinación de Comunicación Social"
                 },
                 {
@@ -234,7 +241,15 @@
                 },
                 {
                     "nombre": "Dra. Gabriela Borrayo Sánchez",
-                    "cargo": "Desarrollo e Investigación"
+                    "cargo": "Investigación"
+                },
+                {
+                    "nombre": "Dra. Laura Silvia Hernández Gutiérrez",
+                    "cargo": "Investigación"
+                },
+                {
+                    "nombre": "Dra. Claudia Laura Calderón Jiménez",
+                    "cargo": "Investigación"
                 }
             ]
         },
@@ -248,22 +263,28 @@
                     "titulo": "Desarrollo",
                     "personas": [
                         {
-                            "nombre": "Adrián Sebastian González Gutiérrez"
+                            "nombre": "Ing. Edilberto Yael Perez Lopez"
                         },
                         {
-                            "nombre": "Aldo Zetina Muciño"
+                            "nombre": "Ing. Laura Andrea Ruiz Flores"
                         },
                         {
-                            "nombre": "Edilberto Yael Perez Lopez"
+                            "nombre": "Ing. Juan Mancera López"
                         },
                         {
-                            "nombre": "Laura Andrea Ruiz Flores"
+                            "nombre": "Ing. Fernando David Martínez Navarro"
                         },
                         {
-                            "nombre": "Juan Mancera López"
+                            "nombre": "Ing. Erick López González"
                         },
                         {
-                            "nombre": "Fernando David Martínez Navarro"
+                            "nombre": "Ing. Jeremy Alexis Ventura Ricárdez"
+                        },
+                        {
+                            "nombre": "Ing. Ricardo Santiago Silva Quintero"
+                        },
+                        {
+                            "nombre": "Ing. Jonathan Yahir León González"
                         }
                     ]
                 },
@@ -289,6 +310,15 @@
                         },
                         {
                             "nombre": "Dr. Ian Mc Lean"
+                        },
+                        {
+                            "nombre": "Dra. Rubí Andrea Velasco Sánchez"
+                        },
+                        {
+                            "nombre": "Dr. Emiliano Avedaño Fabián"
+                        },
+                        {
+                            "nombre": "Dr. Jair Israel Andrade Romero"
                         }
                     ]
                 },
@@ -302,8 +332,7 @@
                             "nombre": "Dr. Hugo Erick Olvera Cortés"
                         },
                         {
-                            "nombre": "Dr. Guillermo Hideo Wakida Kuzunoki",
-                            "revisar": "Apellido escrito «Kuzunoki» aquí y «Kusonoki» en Facultad de Medicina"
+                            "nombre": "Dr. Guillermo Hideo Wakida Kuzunoki"
                         },
                         {
                             "nombre": "Dr. Bernardo Ochoa Morales"
@@ -354,7 +383,7 @@
             "titulo": "Casos clínicos",
             "glifo": "assignment",
             "tipo": "casos",
-            "nota": "Autores de los casos jugables, tomados de cada expediente.",
+            "nota": "Autores de los casos jugables.",
             "grupos": [
                 {
                     "titulo": "Departamento de Anatomía",
@@ -364,6 +393,9 @@
                         },
                         {
                             "nombre": "Dr. Víctor Hugo Ibarra Ramírez"
+                        },
+                        {
+                            "nombre": "Dra. Fernanda Alvarado Rodríguez"
                         }
                     ]
                 },
@@ -419,8 +451,7 @@
                             "nombre": "Maul Kalid Pérez Ramírez"
                         },
                         {
-                            "nombre": "Santiago Mendoza Alcalá y Jimena",
-                            "revisar": "Parece incompleto: ¿dos personas? Falta el apellido de Jimena"
+                            "nombre": "Santiago Mendoza Alcalá"
                         },
                         {
                             "nombre": "Félix Gerardo Damas Moulin"
@@ -434,8 +465,7 @@
                     "titulo": "Departamento de Innovación en Material Biológico Humano",
                     "personas": [
                         {
-                            "nombre": "Dr. Manuel Ángeles Castellanos",
-                            "revisar": "En Facultad de Medicina aparece como «Dr. Alberto Manuel Ángeles Castellanos»"
+                            "nombre": "Dr. Alberto Manuel Ángeles Castellanos"
                         }
                     ]
                 },
@@ -463,6 +493,9 @@
                     "personas": [
                         {
                             "nombre": "Dr. Joaquín Ricardo Gutiérrez Soriano"
+                        },
+                        {
+                            "nombre": "Dra. Daniela Chinchilla"
                         }
                     ]
                 },
@@ -493,6 +526,20 @@
                     "personas": [
                         {
                             "nombre": "Dr. Andrés Aranda Cruzalta"
+                        }
+                    ]
+                },
+                {
+                    "titulo": "Programa de Innovación Tecnológica",
+                    "personas": [
+                        {
+                            "nombre": "Dra. Rubí Andrea Velasco Sánchez"
+                        },
+                        {
+                            "nombre": "Dr. Emiliano Avedaño Fabián"
+                        },
+                        {
+                            "nombre": "Dr. Jair Israel Andrade Romero"
                         }
                     ]
                 }
@@ -550,7 +597,12 @@
                     "reto": "BombaVenosa",
                     "nombre": "Bomba Venosa",
                     "sistema": "Circulatorio",
-                    "autores": []
+                    "autores": [
+                        {
+                            "nombre": "Dr. Sergio Teodoro Vite",
+                            "cargo": "Desarrollo"
+                        }
+                    ]
                 },
                 {
                     "reto": "Memoria",
@@ -636,10 +688,6 @@
                     "personas": [
                         {
                             "nombre": "Dra. Lorena Hernández Delgado"
-                        },
-                        {
-                            "nombre": "Quim. Sara",
-                            "revisar": "Falta el apellido"
                         }
                     ]
                 },
