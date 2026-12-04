@@ -230,6 +230,9 @@ $iconosSeccion = ['resumen' => 'bi-speedometer2', 'jugadores' => 'bi-person-line
                     </a>
                 </li>
             <?php endforeach; ?>
+            <li class="nav-item ms-auto">
+                <a class="nav-link" href="exportar_intentos.php"><i class="bi bi-filetype-csv me-1"></i>Exportar intentos de casos</a>
+            </li>
         </ul>
     </div>
 

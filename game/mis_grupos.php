@@ -342,6 +342,7 @@ if ($alumnoActual) {
                 <span class="hv-chip">Inactivo: no acepta alumnos nuevos</span>
             <?php endif; ?>
             <span class="text-muted"><i class="bi bi-people me-1"></i><?php echo count($alumnosGrupo); ?> <?php echo count($alumnosGrupo) === 1 ? 'alumno' : 'alumnos'; ?></span>
+            <a href="exportar_intentos.php?grupo=<?php echo (int)$grupoActual['GrupoId']; ?>" class="btn btn-outline-primary btn-sm"><i class="bi bi-filetype-csv me-1"></i>Exportar intentos de casos (CSV)</a>
         </div>
 
         <section class="hv-tarjeta">
