@@ -232,6 +232,132 @@ function est_sincronizar_respuestas($conn, $userId, $casos)
     }
 }
 
+// Registro estructurado de cada intento de caso clínico (Statistics.intentosCaso del juego).
+// Devuelve "idIntento:revision" de los intentos procesados, para que el juego los quite de su cola.
+function est_sincronizar_intentos($conn, $userId, $intentos)
+{
+    $recibidos = [];
+    if (!is_array($intentos)) {
+        return $recibidos;
+    }
+    $desfase = (int)$conn->query("SELECT TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), NOW())")->fetchColumn();
+
+    $buscar = $conn->prepare("SELECT UserId, Revision FROM EstIntentosCaso WHERE IdIntento = ?");
+    $columnas = [
+        'Revision', 'NumeroExpediente', 'Sistema', 'Complejidad', 'Modo', 'VersionJuego', 'Inicio', 'Fin',
+        'Segundos', 'Sesiones', 'Terminado', 'Victoria', 'Puntaje', 'Estrellas', 'Pistas', 'Mensajes',
+        'DominiosCubiertos', 'DominiosAplicables', 'RegionesExploradas', 'RegionesDescritas', 'EstudiosPedidos',
+        'EstudiosPertinentes', 'EstudiosPertinentesPedidos', 'AnotacionesLibreta', 'Hipotesis', 'PosicionCorrecto',
+        'DiferencialesPlanteados', 'UnaLinea', 'IntentosDiagnostico', 'IntentoAcierto', 'SeguridadPrimerIntento',
+        'Calibracion', 'ArtDimensiones', 'ArtPromedio', 'AbrioCierre', 'Detalle',
+    ];
+    $insertar = $conn->prepare("INSERT INTO EstIntentosCaso (IdIntento, UserId, " . implode(', ', $columnas) . ")
+        VALUES (?, ?, " . implode(', ', array_fill(0, count($columnas), '?')) . ")");
+    $actualizar = $conn->prepare("UPDATE EstIntentosCaso SET " . implode(' = ?, ', $columnas) . " = ?
+        WHERE IdIntento = ? AND UserId = ?");
+
+    $entero = function ($valor, $min, $max) {
+        return is_numeric($valor) ? max($min, min($max, (int)$valor)) : $min;
+    };
+    $fraccion = function ($valor) {
+        return (is_numeric($valor) && $valor >= 0) ? round(min(1, (float)$valor), 3) : null;
+    };
+    $texto = function ($valor, $largo) {
+        return is_string($valor) ? mb_substr($valor, 0, $largo) : '';
+    };
+
+    foreach (array_slice($intentos, -30) as $i) {
+        if (!is_array($i)) {
+            continue;
+        }
+        $id = $i['idIntento'] ?? '';
+        $revision = est_entero($i['revision'] ?? null);
+        $idReto = $i['idReto'] ?? '';
+        if (!is_string($id) || !preg_match('/^[0-9a-f]{32}$/', $id) || $revision === null || $revision < 1
+            || !is_string($idReto) || !preg_match('/^Caso_([A-Za-z0-9_-]{1,40})$/', $idReto, $m)) {
+            continue;
+        }
+        $clave = $id . ':' . $revision;
+
+        $detalle = json_encode($i, JSON_UNESCAPED_UNICODE);
+        if ($detalle === false || strlen($detalle) > 200000) {
+            est_registrar_descarte($conn, $userId, $idReto, 'intento_invalido', 'Registro de intento ilegible o demasiado grande');
+            $recibidos[] = $clave;
+            continue;
+        }
+
+        $buscar->execute([$id]);
+        $fila = $buscar->fetch(PDO::FETCH_ASSOC);
+        if ($fila && $fila['UserId'] !== $userId) {
+            est_registrar_descarte($conn, $userId, $idReto, 'intento_ajeno', "IdIntento $id ya pertenece a otra cuenta");
+            $recibidos[] = $clave;
+            continue;
+        }
+        if ($fila && (int)$fila['Revision'] >= $revision) {
+            $recibidos[] = $clave;   // ya se tiene esta revisión o una más nueva
+            continue;
+        }
+
+        $diagnostico = is_array($i['diagnostico'] ?? null) ? $i['diagnostico'] : [];
+        $primerIntento = null;
+        foreach ($diagnostico as $d) {
+            if (is_array($d) && (int)($d['intento'] ?? 0) === 1) {
+                $primerIntento = $texto($d['seguridad'] ?? '', 12);
+            }
+        }
+        $hipotesis = is_array($i['hipotesis'] ?? null) ? count($i['hipotesis']) : 0;
+        $estudios = is_array($i['estudios'] ?? null) ? count($i['estudios']) : 0;
+        $artPromedio = is_numeric($i['artPromedio'] ?? null) && $i['artPromedio'] > 0 ? round((float)$i['artPromedio'], 2) : null;
+
+        $valores = [
+            $revision,
+            $m[1],
+            $texto($i['sistema'] ?? '', 40),
+            $entero($i['complejidad'] ?? 0, 0, 4),
+            $texto($i['modo'] ?? '', 20),
+            $texto($i['versionJuego'] ?? '', 20),
+            est_fecha_juego($i['inicio'] ?? null, $desfase),
+            est_fecha_juego($i['fin'] ?? null, $desfase),
+            $entero($i['segundos'] ?? 0, 0, 2000000000),
+            $entero($i['sesiones'] ?? 1, 1, 100),
+            !empty($i['terminado']) ? 1 : 0,
+            !empty($i['victoria']) ? 1 : 0,
+            $entero($i['puntaje'] ?? 0, 0, 1000),
+            $entero($i['estrellas'] ?? 0, 0, 5),
+            $entero($i['pistas'] ?? 0, 0, 100),
+            $entero($i['mensajes'] ?? 0, 0, 100000),
+            $entero($i['dominiosCubiertos'] ?? 0, 0, 100),
+            $entero($i['dominiosAplicables'] ?? 0, 0, 100),
+            $entero($i['regionesExploradas'] ?? 0, 0, 100),
+            $entero($i['regionesDescritas'] ?? 0, 0, 100),
+            min($estudios, 100),
+            $entero($i['estudiosPertinentes'] ?? 0, 0, 100),
+            $entero($i['estudiosPertinentesPedidos'] ?? 0, 0, 100),
+            $entero($i['anotacionesLibreta'] ?? 0, 0, 100000),
+            min($hipotesis, 100),
+            $entero($i['posicionCorrecto'] ?? 0, 0, 4),
+            $entero($i['diferencialesPlanteados'] ?? 0, 0, 100),
+            $fraccion($i['unaLinea'] ?? null),
+            min(count($diagnostico), 100),
+            $entero($i['intentoAcierto'] ?? 0, 0, 100),
+            $primerIntento,
+            $fraccion($i['calibracion'] ?? null),
+            $entero($i['artDimensiones'] ?? 0, 0, 5),
+            $artPromedio,
+            !empty($i['abrioCierre']) ? 1 : 0,
+            $detalle,
+        ];
+
+        if ($fila) {
+            $actualizar->execute(array_merge($valores, [$id, $userId]));
+        } else {
+            $insertar->execute(array_merge([$id, $userId], $valores));
+        }
+        $recibidos[] = $clave;
+    }
+    return $recibidos;
+}
+
 function est_actualizar_resumen($conn, $userId)
 {
     $stmt = $conn->prepare("
@@ -281,11 +407,13 @@ function est_actualizar_resumen($conn, $userId)
 // Lanza una excepción si algo falla, después de revertir. Quien la llama decide qué hacer:
 // el guardado de la partida nunca debe fallar por esta copia.
 // $registrarMejoras es falso al migrar datos antiguos, porque no se sabe cuándo ocurrieron.
+// Devuelve los intentos de casos clínicos recibidos ("idIntento:revision"), solo si todo se guardó.
 function est_sincronizar($conn, $userId, $statisticsJson, $casesJson, $registrarMejoras = true)
 {
+    $recibidos = [];
     $estadisticas = json_decode((string)$statisticsJson, true);
     if (!is_array($estadisticas)) {
-        return;
+        return $recibidos;
     }
 
     $casos = null;
@@ -307,6 +435,17 @@ function est_sincronizar($conn, $userId, $statisticsJson, $casesJson, $registrar
         if ($casos !== null) {
             est_sincronizar_respuestas($conn, $userId, $casos);
         }
+        if (isset($estadisticas['intentosCaso']) && is_array($estadisticas['intentosCaso'])) {
+            // Si esta parte falla (p. ej. falta la tabla), lo demás se guarda igual y el juego conserva su cola
+            $conn->exec('SAVEPOINT est_intentos');
+            try {
+                $recibidos = est_sincronizar_intentos($conn, $userId, $estadisticas['intentosCaso']);
+            } catch (Throwable $e) {
+                $conn->exec('ROLLBACK TO SAVEPOINT est_intentos');
+                $recibidos = [];
+                error_log('[estadisticas] Intentos de casos: ' . $e->getMessage());
+            }
+        }
         est_actualizar_resumen($conn, $userId);
         $conn->commit();
     } catch (Throwable $e) {
@@ -315,4 +454,5 @@ function est_sincronizar($conn, $userId, $statisticsJson, $casesJson, $registrar
         }
         throw $e;
     }
+    return $recibidos;
 }
