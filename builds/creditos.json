@@ -1,0 +1,275 @@
+{
+  "revision": 1,
+  "titulo": "Hospital Virtual FacMed",
+  "subtitulo": "Desafío Clínico",
+  "apoyo": "Proyecto apoyado por la Secihti en el marco de la Convocatoria Ciencia Básica y de Frontera 2025. No. de proyecto: CBF-2025-I-4476. 2025 - 2026.",
+  "lugarFecha": "México, 2026",
+  "secciones": [
+    {
+      "id": "unam",
+      "titulo": "Universidad Nacional Autónoma de México",
+      "glifo": "school",
+      "tipo": "autoridades",
+      "personas": [
+        { "nombre": "Dr. Leonardo Lomelí Vanegas", "cargo": "Rector" },
+        { "nombre": "Dra. Patricia Dolores Dávila Aranda", "cargo": "Secretaria General" },
+        { "nombre": "Mtro. Hugo Alejandro Concha Cantú", "cargo": "Abogado General" },
+        { "nombre": "Mtro. Tomás Humberto Rubio Pérez", "cargo": "Secretario Administrativo" },
+        { "nombre": "Dra. Diana Tamara Martínez Ruiz", "cargo": "Secretaria de Desarrollo Institucional" },
+        { "nombre": "M.I. Fernando Macedo Chagolla", "cargo": "Secretario de Servicio y Atención a la Comunidad Universitaria" },
+        { "nombre": "Lic. Raúl Arsenio Aguilar Tamayo", "cargo": "Secretario de Prevención y Apoyo a la Movilidad y Seguridad Universitaria" },
+        { "nombre": "Dra. María Soledad Funes Argüello", "cargo": "Coordinadora de la Investigación Científica" },
+        { "nombre": "Dr. Miguel Armando López Leyva", "cargo": "Coordinador de Humanidades" },
+        { "nombre": "Dra. Norma Blazquez Graf", "cargo": "Coordinadora para la Igualdad de Género" },
+        { "nombre": "Dra. Rosa Beltrán Álvarez", "cargo": "Coordinadora de Difusión Cultural" },
+        { "nombre": "Mtro. Néstor Martínez Cristo", "cargo": "Coordinador de Proyectos Especiales de la Rectoría" }
+      ]
+    },
+    {
+      "id": "facmed",
+      "titulo": "Facultad de Medicina",
+      "glifo": "medical_services",
+      "tipo": "autoridades",
+      "personas": [
+        { "nombre": "Dra. Ana Carolina Sepúlveda Vildósola", "cargo": "Dirección" },
+        { "nombre": "Dra. Gabriela Borrayo Sánchez", "cargo": "Secretaría General" },
+        { "nombre": "Dra. Ana Elena Limón Rojas", "cargo": "División de Estudios de Posgrado" },
+        { "nombre": "Dr. Andrés Castell Rodríguez", "cargo": "División de Investigación" },
+        { "nombre": "Dra. Teresa Imelda Fortoul Van der Goes", "cargo": "Secretaría del H. Consejo Técnico" },
+        { "nombre": "Dr. Armando Ortiz Montalvo", "cargo": "Secretaría de Educación Médica" },
+        { "nombre": "Dr. Guillermo Hideo Wakida Kusonoki", "cargo": "Secretaría de Enseñanza Clínica, Internado Médico y Servicio Social", "revisar": "Apellido escrito «Kusonoki» aquí y «Kuzunoki» en Simulación clínica" },
+        { "nombre": "Dra. María de los Ángeles Fernández Altuna", "cargo": "Secretaría de Servicios Escolares" },
+        { "nombre": "Dra. Lilia Macedo de la Concha", "cargo": "Secretaría del Sistema Universidad Abierta y Educación a Distancia" },
+        { "nombre": "C.P. Pedro Colío Martínez", "cargo": "Secretaría Administrativa" },
+        { "nombre": "Lic. Rubén García Zepeda", "cargo": "Secretaría Jurídica y de Control Administrativo" },
+        { "nombre": "Dra. Beatriz Escobar Padilla", "cargo": "Secretaría de Planeación y Desarrollo Institucional" },
+        { "nombre": "Dr. Juan Miranda Ríos", "cargo": "Licenciatura en Investigación Biomédica Básica" },
+        { "nombre": "Mtro. Luis Alberto Luja Ramírez", "cargo": "Licenciatura en Fisioterapia" },
+        { "nombre": "Dra. Ana Flisser Steinbruch", "cargo": "Plan de Estudios Combinados en Medicina" },
+        { "nombre": "Dra. Susana Castro Obregón", "cargo": "Licenciatura en Neurociencias" },
+        { "nombre": "Dra. Elvira Sandoval Bosch", "cargo": "Licenciatura en Ciencia de la Nutrición Humana" },
+        { "nombre": "Dra. Mónica Beatriz Aburto Arciniega", "cargo": "Coordinación de Ciencias Básicas" },
+        { "nombre": "Mtro. David Flores Macías", "cargo": "Coordinación del Sistema Bibliotecario" },
+        { "nombre": "Dr. Carlos Andrés García y Moreno", "cargo": "Coordinación de Servicios a la Comunidad" },
+        { "nombre": "Mtra. Karen Paola Corona Menez", "cargo": "Coordinación de Comunicación Social" },
+        { "nombre": "Dra. Nuria Díaz San Juan", "cargo": "Palacio de la Antigua Escuela de Medicina" },
+        { "nombre": "Dr. José Benjamín Guerrero López", "cargo": "Departamento de Psiquiatría y Salud Mental" },
+        { "nombre": "Dr. Hugo Erick Olvera Cortés", "cargo": "Departamento de Integración de Ciencias Médicas" },
+        { "nombre": "Dra. en C. Ruth Jaimez Melgoza", "cargo": "Departamento de Farmacología" },
+        { "nombre": "Dr. Ricardo Antonio Escamilla Santiago", "cargo": "Departamento de Salud Pública" },
+        { "nombre": "Dra. en C. Carolina Escobar Briones", "cargo": "Departamento de Anatomía" },
+        { "nombre": "Dra. Ana Lilia Rodríguez Ventura", "cargo": "Departamento de Embriología y Genética" },
+        { "nombre": "Dra. Martha Luz Ustarroz Cano", "cargo": "Departamento de Biología Celular y Tisular" },
+        { "nombre": "Dr. Miguel Ángel Jorge Guevara Fonseca", "cargo": "Departamento de Bioquímica" },
+        { "nombre": "Dr. Eduardo Esteban Montalvo Javé", "cargo": "Departamento de Cirugía" },
+        { "nombre": "Dr. Alberto Manuel Ángeles Castellanos", "cargo": "Departamento de Innovación en Material Biológico Humano" },
+        { "nombre": "Dra. Mariblanca Ramos Rocha", "cargo": "Departamento de Historia y Filosofía de la Medicina" },
+        { "nombre": "Dra. Julieta Garduño Torres", "cargo": "Departamento de Fisiología" },
+        { "nombre": "Dr. Alejandro Alayola Sansores", "cargo": "Departamento de Salud Digital" },
+        { "nombre": "Dra. Norma Rivera Fernández", "cargo": "Departamento de Microbiología y Parasitología" }
+      ]
+    },
+    {
+      "id": "proyecto",
+      "titulo": "Proyecto Hospital Virtual FacMed",
+      "glifo": "workspace_premium",
+      "tipo": "equipo",
+      "personas": [
+        { "nombre": "Dra. Ana Carolina Sepúlveda Vildósola", "cargo": "Responsable Técnico" },
+        { "nombre": "C.P. Pedro Colío Martínez", "cargo": "Responsable Administrativo" },
+        { "nombre": "Dr. en Ing. Sergio Teodoro Vite", "cargo": "Desarrollo e Investigación" },
+        { "nombre": "Dra. Gabriela Borrayo Sánchez", "cargo": "Desarrollo e Investigación" }
+      ]
+    },
+    {
+      "id": "equipo",
+      "titulo": "Equipo del proyecto",
+      "glifo": "group",
+      "tipo": "grupos",
+      "grupos": [
+        {
+          "titulo": "Desarrollo",
+          "personas": [
+            { "nombre": "Adrián Sebastian González Gutiérrez" },
+            { "nombre": "Aldo Zetina Muciño" },
+            { "nombre": "Edilberto Yael Perez Lopez" },
+            { "nombre": "Laura Andrea Ruiz Flores" },
+            { "nombre": "Juan Mancera López" },
+            { "nombre": "Fernando David Martínez Navarro" }
+          ]
+        },
+        {
+          "titulo": "Diseño y comunicación visual",
+          "personas": [ { "nombre": "Lic. Meztli Tonatzin Durán Cruz" } ]
+        },
+        {
+          "titulo": "Revisión clínica",
+          "personas": [
+            { "nombre": "Dr. Carlos David Valdéz Aguilar" },
+            { "nombre": "Dra. Fernanda Alvarado Rodríguez" },
+            { "nombre": "Dr. Luis Fernando Resendiz Rodríguez" },
+            { "nombre": "Dr. Ian Mc Lean" }
+          ]
+        },
+        {
+          "titulo": "Sección Simulación clínica",
+          "personas": [
+            { "nombre": "Dra. Laura Silvia Hernández Gutiérrez" },
+            { "nombre": "Dr. Hugo Erick Olvera Cortés" },
+            { "nombre": "Dr. Guillermo Hideo Wakida Kuzunoki", "revisar": "Apellido escrito «Kuzunoki» aquí y «Kusonoki» en Facultad de Medicina" },
+            { "nombre": "Dr. Bernardo Ochoa Morales" },
+            { "nombre": "Dra. Claudia Laura Calderón Jiménez" },
+            { "nombre": "Dra. Valeria Fernández Rangel" }
+          ]
+        },
+        {
+          "titulo": "Sección Metaverso",
+          "personas": [
+            { "nombre": "M.I. Gustavo Barradas Culebro" },
+            { "nombre": "M.I. Javier Calderón Albor" },
+            { "nombre": "Mtra. Argelia Rosales Vega" },
+            { "nombre": "Ing. Alejandro Enríquez" },
+            { "nombre": "Dr. Víctor Ibarra Ramírez" }
+          ]
+        },
+        {
+          "titulo": "Sección Inglés médico",
+          "personas": [
+            { "nombre": "Dra. Melissa M. Islas Upegui" },
+            { "nombre": "Mtra. Larissa Jannet Pérez Escobedo" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casos",
+      "titulo": "Casos clínicos",
+      "glifo": "assignment",
+      "tipo": "casos",
+      "nota": "Autores de los casos jugables, tomados de cada expediente.",
+      "grupos": [
+        {
+          "titulo": "Departamento de Anatomía",
+          "personas": [ { "nombre": "Dra. Carolina Escobar Briones" }, { "nombre": "Dr. Víctor Hugo Ibarra Ramírez" } ]
+        },
+        {
+          "titulo": "Departamento de Biología Celular y Tisular",
+          "personas": [ { "nombre": "Erick Rodrigo Hans Olguín" }, { "nombre": "Martha Luz Ustarroz Cano" }, { "nombre": "Sandra Acevedo Nava" } ]
+        },
+        {
+          "titulo": "Departamento de Bioquímica",
+          "personas": [ { "nombre": "Kevin David Laguna Maldonado" } ]
+        },
+        {
+          "titulo": "Departamento de Inmunología",
+          "personas": [ { "nombre": "Jesús Marvin Rivera Jiménez" } ]
+        },
+        {
+          "titulo": "Departamento de Fisiología",
+          "personas": [
+            { "nombre": "Julieta Garduño Torres" },
+            { "nombre": "Adriana Robles Cabrera" },
+            { "nombre": "Sunem Amor Gómez Ramírez" },
+            { "nombre": "Areli Monserrat Ríos Vazquez" },
+            { "nombre": "Josue Vásquez Cosme" },
+            { "nombre": "Maul Kalid Pérez Ramírez" },
+            { "nombre": "Santiago Mendoza Alcalá y Jimena", "revisar": "Parece incompleto: ¿dos personas? Falta el apellido de Jimena" },
+            { "nombre": "Félix Gerardo Damas Moulin" },
+            { "nombre": "Juan Pablo Flores Ortega" }
+          ]
+        },
+        {
+          "titulo": "Departamento de Innovación en Material Biológico Humano",
+          "personas": [ { "nombre": "Dr. Manuel Ángeles Castellanos", "revisar": "En Facultad de Medicina aparece como «Dr. Alberto Manuel Ángeles Castellanos»" } ]
+        },
+        {
+          "titulo": "Departamento de Integración de Ciencias Médicas",
+          "personas": [ { "nombre": "Dr. Hugo Erick Olvera Cortés" } ]
+        },
+        {
+          "titulo": "Departamento de Microbiología y Parasitología",
+          "personas": [ { "nombre": "Dra. Margarita Cabrera Bravo" }, { "nombre": "M. en E. Juan Carlos Cadena Serrano" } ]
+        },
+        {
+          "titulo": "Departamento de Psiquiatría y Salud Mental",
+          "personas": [ { "nombre": "Dr. Joaquín Ricardo Gutiérrez Soriano" } ]
+        },
+        {
+          "titulo": "Departamento de Salud Digital",
+          "personas": [ { "nombre": "Fabián Fernández Saldivar" }, { "nombre": "Verónica Daniela Durán Pérez" } ]
+        },
+        {
+          "titulo": "Departamento de Salud Pública",
+          "personas": [ { "nombre": "Dr. Víctor Gómez Bocanegra" }, { "nombre": "Dr. Ricardo Escamilla Santiago" } ]
+        },
+        {
+          "titulo": "Departamento de Historia y Filosofía de la Medicina",
+          "personas": [ { "nombre": "Dr. Andrés Aranda Cruzalta" } ]
+        }
+      ]
+    },
+    {
+      "id": "minijuegos",
+      "titulo": "Minijuegos",
+      "glifo": "emoji_events",
+      "tipo": "minijuegos",
+      "nota": "Retos de ciencias básicas. Los autores de cada minijuego se agregan aquí.",
+      "minijuegos": [
+        { "reto": "GastroBalance", "nombre": "GastroBalance", "sistema": "Digestivo", "autores": [] },
+        { "reto": "ColonCommander", "nombre": "Colon Commander", "sistema": "Digestivo", "autores": [] },
+        { "reto": "EquilibrioGastrico", "nombre": "Equilibrio Gástrico", "sistema": "Digestivo", "autores": [ { "nombre": "Edilberto Yael Perez Lopez", "cargo": "Desarrollo" } ] },
+        { "reto": "3DPuzzle", "nombre": "Rompecabezas Vascular", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "2DPuzzle", "nombre": "Rompecabezas de la pared vascular", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "OrdenarCapas", "nombre": "Ordenar capas", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "BombaVenosa", "nombre": "Bomba Venosa", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "Memoria", "nombre": "Memoria del retorno venoso", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "HospitalCrush", "nombre": "Hospital Crush", "sistema": "Circulatorio", "autores": [] },
+        { "reto": "SPFactoresHogar", "nombre": "Salud en el hogar", "sistema": "Respiratorio", "autores": [] },
+        { "reto": "ConvertaseAssembly", "nombre": "Ensamblador", "sistema": "Linfático e inmunológico", "autores": [ { "nombre": "Edilberto Yael Perez Lopez", "cargo": "Desarrollo" } ] },
+        { "reto": "InhibicionEnzimatica", "nombre": "Inhibición enzimática", "sistema": "Linfático e inmunológico", "autores": [] },
+        { "reto": "Pacman", "nombre": "Macro-Pac", "sistema": "Linfático e inmunológico", "autores": [] },
+        { "reto": "NefroReto", "nombre": "NefroReto", "sistema": "Urinario", "autores": [] },
+        { "reto": "ControlEsfinteres", "nombre": "Control de esfínteres", "sistema": "Urinario", "autores": [] },
+        { "reto": "ProtonBalance", "nombre": "Balance de protones", "sistema": "Urinario", "autores": [] },
+        { "reto": "SignalFlow", "nombre": "Señalización de la insulina", "sistema": "Endócrino", "autores": [] },
+        { "reto": "AgentesMyP", "nombre": "Agentes infecciosos", "sistema": "Tegumentario", "autores": [] }
+      ]
+    },
+    {
+      "id": "colaboraciones",
+      "titulo": "Colaboraciones y gestión",
+      "glifo": "favorite",
+      "tipo": "grupos",
+      "grupos": [
+        {
+          "titulo": "Hospital General «Manuel Gea González»",
+          "personas": [ { "nombre": "Dra. Lorena Hernández Delgado" }, { "nombre": "Quim. Sara", "revisar": "Falta el apellido" } ]
+        },
+        {
+          "titulo": "Fundación Carlos Slim",
+          "personas": [ { "nombre": "Rodrigo Saucedo" }, { "nombre": "Fernando Rojas Estrella" } ]
+        },
+        {
+          "titulo": "Propiedad intelectual",
+          "personas": [ { "nombre": "Mtro. Ernesto Trens Flores" } ]
+        },
+        {
+          "titulo": "Gestión administrativa",
+          "personas": [
+            { "nombre": "Mtra. María Elena Reyna Ríos" },
+            { "nombre": "Ángel Díaz Acosta" },
+            { "nombre": "Mtra. Marisela Hernández Hernández" },
+            { "nombre": "C.P. Diego Becerril" },
+            { "nombre": "Lic. América Pérez" },
+            { "nombre": "Mtro. José Martín Galván" },
+            { "nombre": "Lic. César Octavio García Delfín" }
+          ]
+        },
+        {
+          "titulo": "Coordinación de la Investigación Científica",
+          "personas": [ { "nombre": "Javier Ramírez Suárez" } ]
+        }
+      ]
+    }
+  ]
+}
