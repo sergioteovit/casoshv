@@ -231,6 +231,9 @@ $iconosSeccion = ['resumen' => 'bi-speedometer2', 'jugadores' => 'bi-person-line
                 </li>
             <?php endforeach; ?>
             <li class="nav-item ms-auto">
+                <a class="nav-link" href="admin_creditos.php"><i class="bi bi-stars me-1"></i>Créditos del juego</a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="exportar_intentos.php"><i class="bi bi-filetype-csv me-1"></i>Exportar intentos de casos</a>
             </li>
         </ul>
