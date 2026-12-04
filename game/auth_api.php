@@ -488,4 +488,58 @@ elseif ($action === 'save_progress') {
     }
 }
 
+// === POSICIONES DEL JUGADOR (pantalla de posiciones del juego) ===
+// Solo con token de sesión del juego válido: el lugar de cada quien es privado.
+elseif ($action === 'mi_posicion' || $action === 'mostrar_en_posiciones') {
+    $userId = (string)($_POST['user_id'] ?? '');
+    $token  = (string)($_POST['token'] ?? '');
+
+    if (isset($_SESSION['UsuariosAutenticados']) && !in_array($userId, $_SESSION['UsuariosAutenticados'], true)) {
+        http_response_code(403);
+        echo json_encode(["success" => false, "error" => "La sesión no corresponde a este usuario."]);
+        exit();
+    }
+
+    try {
+        $connPosiciones = new PDO("mysql:host=$host;dbname=$db_name;charset=utf8mb4", $user, $pass);
+        $connPosiciones->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        $tokenValido = false;
+        if ($userId !== '' && $token !== '') {
+            $stmt = $connPosiciones->prepare("
+                SELECT 1 FROM EstSesionesJuego
+                WHERE TokenHash = ? AND UserId = ? AND ExpiraEn >= NOW()
+            ");
+            $stmt->execute([hash('sha256', $token), $userId]);
+            $tokenValido = (bool)$stmt->fetchColumn();
+        }
+        if (!$tokenValido) {
+            http_response_code(403);
+            echo json_encode(["success" => false, "error" => "La sesión del juego no es válida. Vuelve a iniciar sesión."]);
+            exit();
+        }
+
+        require_once __DIR__ . '/mi_posicion.php';
+
+        if ($action === 'mostrar_en_posiciones') {
+            // Mismo cambio que el botón de Mi avance; una cuenta excluida por un administrador no puede volver sola
+            $actual = pos_mi_posicion($connPosiciones, $userId);
+            if (empty($actual['success']) || empty($actual['puedeCambiar'])) {
+                echo json_encode(["success" => false, "error" => "Tu cuenta no participa en las posiciones."]);
+                exit();
+            }
+            $stmt = $connPosiciones->prepare("
+                INSERT INTO EstPerfiles (UserId, MostrarEnPosiciones) VALUES (?, ?)
+                ON DUPLICATE KEY UPDATE MostrarEnPosiciones = VALUES(MostrarEnPosiciones)
+            ");
+            $stmt->execute([$userId, ($_POST['mostrar'] ?? '') === '1' ? 1 : 0]);
+        }
+
+        echo json_encode(pos_mi_posicion($connPosiciones, $userId), JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        error_log('[posiciones] ' . $action . ': ' . $e->getMessage());
+        echo json_encode(["success" => false, "error" => "Error de base de datos."]);
+    }
+}
+
 ?>
