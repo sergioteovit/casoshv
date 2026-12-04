@@ -201,7 +201,7 @@ hv_cabecera('Créditos del juego', 'Edita las autoridades, el equipo y los autor
 </style>
 <main class="container position-relative">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-        <a class="btn btn-outline-secondary btn-sm" href="administracion.php"><i class="bi bi-arrow-left me-1"></i>Administración</a>
+        <a class="btn btn-light btn-sm shadow-sm" href="administracion.php"><i class="bi bi-arrow-left me-1"></i>Volver a Administración</a>
         <span class="hv-chip">Última revisión publicada: <?php echo $ultimaPublicada ?: '—'; ?></span>
         <span class="hv-chip hv-chip-turquesa">Archivo en el servidor: <?php echo $archivo ? 'revisión ' . (int)($archivo['revision'] ?? 0) : 'no existe'; ?></span>
     </div>
