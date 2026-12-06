@@ -1,0 +1,6 @@
+{
+  "version": "26.12.04.1",
+  "build_number": 1,
+  "download_url": "https://hospitalvirtual.facmed.unam.mx/dev/casoshv/builds/mac/HospitalVirtual-mac.zip",
+  "changelog": "[26.12.04.1]: Primera versión para macOS, con el mismo contenido que la 26.12.04.1 de Windows. En Mac el juego no se actualiza solo: cada versión nueva se descarga desde Mi panel."
+}
