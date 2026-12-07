@@ -1,6 +1,6 @@
 {
-  "version": "26.12.04.1",
-  "build_number": 1,
+  "version": "26.12.07",
+  "build_number": 2,
   "download_url": "https://hospitalvirtual.facmed.unam.mx/dev/casoshv/builds/mac/HospitalVirtual-mac.zip",
-  "changelog": "[26.12.04.1]: Primera versión para macOS, con el mismo contenido que la 26.12.04.1 de Windows. En Mac el juego no se actualiza solo: cada versión nueva se descarga desde Mi panel."
+  "changelog": "[26.12.07]: Mismo contenido que la 26.12.07 de Windows: niveles Interno, Residente y Adscrito en cada caso clínico, aviso cuando se guarda tu avance, «Mi cuenta» para cerrar sesión, créditos renovados y tabla de posiciones con tu lugar. Para actualizar, descarga el zip nuevo desde Mi panel y reemplaza la app anterior. [26.12.04.1]: Primera versión para macOS, con el mismo contenido que la 26.12.04.1 de Windows. En Mac el juego no se actualiza solo: cada versión nueva se descarga desde Mi panel."
 }
