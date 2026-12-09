@@ -5,9 +5,13 @@ const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const pieles = {
     clara: ['#f3c8af', '#db9f85'],
+    tono5: ['#e6b593', '#c9906e'],
     media: ['#d69a72', '#b97552'],
+    tono6: ['#c2835c', '#9e6040'],
     morena: ['#ae714d', '#864d35'],
+    tono7: ['#93603f', '#6e432a'],
     oscura: ['#78503e', '#593626'],
+    tono8: ['#5a3b2e', '#3f271d'],
 };
 const cabellos = { negro: '#282325', castano: '#553428', cobrizo: '#9b4931', gris: '#a4a09b' };
 const uniformes = {

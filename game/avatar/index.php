@@ -15,7 +15,10 @@ require_once dirname(__DIR__) . '/config_bd.php';
 
 $catalogo = [
     'modelo' => ['Masculino' => 'Masculino', 'Femenino' => 'Femenino', 'Neutro' => 'Neutro'],
-    'piel' => ['clara' => 'Clara', 'media' => 'Media', 'morena' => 'Morena', 'oscura' => 'Oscura'],
+    // Mismos 8 tonos que el juego (CatalogoAparienciaAvatar), de claro a oscuro. Se muestran solo como color;
+    // el texto es para lectores de pantalla. Las claves anteriores se conservan (ya están guardadas).
+    'piel' => ['clara' => 'Tono 1 de 8', 'tono5' => 'Tono 2 de 8', 'media' => 'Tono 3 de 8', 'tono6' => 'Tono 4 de 8',
+        'morena' => 'Tono 5 de 8', 'tono7' => 'Tono 6 de 8', 'oscura' => 'Tono 7 de 8', 'tono8' => 'Tono 8 de 8'],
     'peinado' => ['corto' => 'Corto', 'ondulado' => 'Ondulado', 'largo' => 'Largo', 'rapado' => 'Rapado', 'recogido' => 'Recogido bajo'],
     'cabello' => ['negro' => 'Negro', 'castano' => 'Castaño', 'cobrizo' => 'Cobrizo', 'gris' => 'Gris'],
     'uniforme' => ['verde' => 'Verde', 'azul' => 'Azul', 'vino' => 'Vino', 'blanco' => 'Blanco'],
@@ -135,7 +138,8 @@ $encabezado = ob_get_clean();
 // Los enlaces del portal son relativos al directorio game/.
 echo str_replace('<head>', '<head><base href="../"><link rel="stylesheet" href="avatar/avatar.css?v=' . HV_VERSION_ESTILOS . '">', $encabezado);
 $grupos = ['Apariencia' => ['modelo','piel','peinado','cabello'], 'Uniforme' => ['uniforme'], 'Aditamentos' => ['rostro','cuello']];
-$colores = ['clara'=>'#f3c8af','media'=>'#d69a72','morena'=>'#ae714d','oscura'=>'#78503e','negro'=>'#282325',
+$colores = ['clara'=>'#f3c8af','tono5'=>'#e6b593','media'=>'#d69a72','tono6'=>'#c2835c','morena'=>'#ae714d',
+    'tono7'=>'#93603f','oscura'=>'#78503e','tono8'=>'#5a3b2e','negro'=>'#282325',
     'castano'=>'#553428','cobrizo'=>'#9b4931','gris'=>'#a4a09b','verde'=>'#287565','azul'=>'#345f96','vino'=>'#84546e','blanco'=>'#fcfcf7'];
 ?>
 <main class="container vestidor py-4">
@@ -186,7 +190,7 @@ $colores = ['clara'=>'#f3c8af','media'=>'#d69a72','morena'=>'#ae714d','oscura'=>
                         <?php foreach ($catalogo[$campo] as $clave => $texto): ?>
                             <label>
                                 <input type="radio" name="<?= $campo ?>" value="<?= $clave ?>" <?= $avatar[$campo] === $clave ? 'checked' : '' ?> <?= $campo === 'modelo' ? '' : 'required' ?>>
-                                <span><?php if ($campo === 'modelo'): ?><img src="avatar/modelos/<?= $clave ?>.png" width="70" height="70" alt=""><?php elseif (isset($colores[$clave])): ?><b style="--muestra:<?= $colores[$clave] ?>"></b><?php endif; ?><?= $texto ?></span>
+                                <span><?php if ($campo === 'modelo'): ?><img src="avatar/modelos/<?= $clave ?>.png" width="70" height="70" alt=""><?php elseif (isset($colores[$clave])): ?><b style="--muestra:<?= $colores[$clave] ?>"></b><?php endif; ?><?php if ($campo === 'piel'): ?><em class="visually-hidden"><?= $texto ?></em><?php else: ?><?= $texto ?><?php endif; ?></span>
                             </label>
                         <?php endforeach; ?>
                         </div>
