@@ -36,3 +36,6 @@
 .ensayo {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.65rem .8rem;background:#fff;color:var(--hv-texto);border:1px solid var(--hv-borde);border-radius:var(--hv-radio)}
 .ensayo label {font-weight:700}
 .ensayo select {width:auto;flex:1}
+.cargando {position:absolute;z-index:1;top:18px;right:18px;margin:0;background:#fff9;padding:5px 14px;border-radius:20px;font-size:.9rem}
+.opciones label.bloqueada span {cursor:not-allowed;opacity:.55;background:var(--hv-fondo)}
+.maletin {font-size:.9rem;background:var(--hv-fondo);padding:10px 12px;border-radius:10px}

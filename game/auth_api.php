@@ -109,6 +109,7 @@ if ($action === 'login') {
                 VALUES (?, ?, ?, NOW() + INTERVAL 30 DAY)
             ");
             $stmtToken->execute([hash('sha256', $tokenNuevo), $userRow['UserId'], avatar_modelo_cliente($userRow['Progress']) ?: null]);
+            avatar_recordar_apariencia($conn, hash('sha256', $tokenNuevo), $userRow['Progress']);
 
             // Cada cuenta conserva sus 10 sesiones más recientes
             $stmtToken = $conn->prepare("
@@ -437,6 +438,10 @@ elseif ($action === 'save_progress') {
     try {
         $conn->beginTransaction();
         $conservarModelo = $tokenValido && avatar_conservar_modelo($conn, $userId, $token, $progress);
+        // La apariencia del avatar (Progress.avatar.apariencia) también puede cambiar en el vestidor web.
+        if ($tokenValido && avatar_conservar_apariencia($conn, $userId, $token, $progress)) {
+            $progress = avatar_progreso_con_apariencia_del_servidor($conn, $userId, $progress);
+        }
         $asignacion = ':progress';
         $parametros = [':progress' => $progress];
         if ($conservarModelo) {

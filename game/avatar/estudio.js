@@ -1,313 +1,382 @@
-// Estudio del vestidor. El retrato 2D sigue disponible si WebGL no arranca.
-(() => {
-    const T = window.THREE;
-    if (!T) return;
-    const host = document.querySelector('#estudio');
-    let renderer;
-    try {
-        renderer = new T.WebGLRenderer({alpha:true, antialias:true});
-    } catch { return; }
+// Estudio del vestidor: el avatar 3D del juego (modelos de Meshy exportados a GLB desde Blender con
+// .claude/tools/blender/exportar_web_avatar.py). El retrato 2D (avatar.js) queda si WebGL o los modelos fallan.
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './lib/libs/meshopt_decoder.module.js';
+
+const host = document.querySelector('#estudio');
+const form = document.querySelector('#configuracion');
+const retrato = document.querySelector('#retrato');
+const aviso = document.querySelector('#cargando');
+const controles = document.querySelector('#camara');
+const ensayo = document.querySelector('#ensayo');
+const selector = document.querySelector('#movimiento');
+const pausa = document.querySelector('#pausa');
+const pestanas = document.querySelectorAll('[data-seccion]');
+const carpeta = new URL(host.dataset.modelos, document.baseURI);
+const version = host.dataset.version || '1';
+const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Colores de las opciones (los mismos que el juego; ver catalogo_avatar.php).
+const colores = {
+    piel: {clara:'#f3c8af', tono5:'#e6b593', media:'#d69a72', tono6:'#c2835c', morena:'#ae714d', tono7:'#93603f', oscura:'#78503e', tono8:'#5a3b2e'},
+    cabello: {negro:'#282325', castano:'#553428', cobrizo:'#9b4931', gris:'#a4a09b'},
+    uniforme: {verde:'#287565', azul:'#345f96', vino:'#84546e', blanco:'#fcfcf7'},
+};
+// Hueso del que cuelga cada objeto (como ConstructorAditamentosMeshy en el juego).
+const huesoDe = {
+    peinado:'Head', lentes:'Head', gorro:'Head', cubrebocas:'Head',
+    estetoscopio:'Spine2', cinta_metrica:'Spine2',
+    lampara:'Spine2', termometro:'Spine2', abatelenguas:'Spine2', martillo_reflejos:'Spine2',
+    esfigmomanometro:'Hips', reloj:'LeftForeArm', oximetro:'LeftHand',
+};
+const ranuras = ['rostro', 'cabeza', 'boca', 'cuello', 'bolsillo', 'cintura', 'muneca'];
+// El avatar mide unos 1.9 m; se agranda para conservar la cámara y la tarima del estudio anterior.
+const ESCALA = 1.75;
+
+let renderer;
+try {
+    renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+} catch {
+    renderer = null;
+}
+
+if (renderer) iniciar();
+
+function iniciar() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = T.SRGBColorSpace;
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(29, 1, 0.1, 40);
-    scene.add(new T.HemisphereLight(0xfff4e4, 0xb9a399, 2));
-    for (const [x,y,z,intensity] of [[-3,6,5,2.4],[2,3,-4,3]]) {
-        const light = new T.DirectionalLight(0xfff3de,intensity);
-        light.position.set(x,y,z);
-        scene.add(light);
+    const escena = new THREE.Scene();
+    const camara = new THREE.PerspectiveCamera(29, 1, 0.1, 40);
+    escena.add(new THREE.HemisphereLight(0xfff4e4, 0xb9a399, 2.2));
+    for (const [x, y, z, intensidad] of [[-3, 6, 5, 2.4], [2, 3, -4, 2.2], [3, 2, 4, 1]]) {
+        const luz = new THREE.DirectionalLight(0xfff3de, intensidad);
+        luz.position.set(x, y, z);
+        escena.add(luz);
     }
-    const figure = new T.Group();
-    scene.add(figure);
-    const sphere = new T.SphereGeometry(1,32,24);
-    const materials = new Map();
-    let part = figure;
-    let rig;
-    let action = 'reposo';
-    let elapsed = 0;
-    function joint(name, x, y, z, parent = figure) {
-        const group = new T.Group();
-        group.name = name;
-        group.userData.origin = new T.Vector3(x,y,z);
-        group.position.copy(group.userData.origin).sub(parent.userData.origin || figure.position);
-        parent.add(group);
-        return group;
+    const tarima = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.12, .12, 64),
+        new THREE.MeshStandardMaterial({color:'#c49974', roughness:.6}));
+    tarima.position.y = -.06;
+    escena.add(tarima);
+    const figura = new THREE.Group();
+    figura.rotation.y = -.18;
+    escena.add(figura);
+
+    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const cache = new Map();
+    function cargar(nombre) {
+        if (!cache.has(nombre)) {
+            const url = new URL(nombre + '.glb?v=' + version, carpeta).href;
+            cache.set(nombre, cargador.loadAsync(url).catch(e => { cache.delete(nombre); throw e; }));
+        }
+        return cache.get(nombre);
     }
-    function attach(mesh) {
-        if (part.userData.origin) mesh.position.sub(part.userData.origin);
-        part.add(mesh);
-        return mesh;
-    }
-    function material(color) {
-        if (!materials.has(color)) materials.set(color,new T.MeshStandardMaterial({color,roughness:.49}));
-        return materials.get(color);
-    }
-    function oval(x,y,z,w,h,d,color,tilt=0) {
-        const mesh = new T.Mesh(sphere,material(color));
-        mesh.position.set(x,y,z);
-        mesh.scale.set(w,h,d);
-        mesh.rotation.z = tilt;
-        return attach(mesh);
-    }
-    function tube(points,radius,color) {
-        const curve = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)));
-        const mesh = new T.Mesh(new T.TubeGeometry(curve,32,radius,8,false),material(color));
-        return attach(mesh);
-    }
-    // Contornos de revolución para las prendas y el calzado, en la pose de referencia.
-    function garment(x,y,z,profile,depth,color) {
-        const geometry = new T.LatheGeometry(profile.map(([r,h]) => new T.Vector2(r,h)),32);
-        const mesh = new T.Mesh(geometry,material(color));
-        mesh.position.set(x,y,z);
-        mesh.scale.z = depth;
-        return attach(mesh);
-    }
-    const stage = new T.Mesh(new T.CylinderGeometry(1.05,1.12,.12,64),material('#c49974'));
-    stage.position.y = -.04;
-    scene.add(stage);
-    let close = false;
-    figure.rotation.y = -.18;
+
+    const reloj = new THREE.Clock();
+    let avatar = null;          // {modelo, raiz, huesos, reposo, mezclador, acciones, mallas}
+    let animaciones = null;     // GLTF de animaciones.glb
+    const montados = new Map(); // ranura -> {id, objeto}
+    let accion = 'reposo';
+    let reproduciendo = false;
+    let cerca = false;
+    let alturaCabeza = 2.95;
+    let ultimaPeticion = 0;
+
     function render() {
-        const w = host.clientWidth, h = host.clientHeight;
-        if (!w || !h) return;
-        if (renderer.domElement.width !== Math.floor(w*renderer.getPixelRatio()) ||
-            renderer.domElement.height !== Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
-        camera.aspect = w/h;
-        const center = close ? 2.62 : 1.78;
-        camera.position.set(0, center+.22, (close ? 3.95 : 8.3) / Math.min(camera.aspect,1));
-        camera.lookAt(0,center,0);
-        camera.updateProjectionMatrix();
-        renderer.render(scene,camera);
+        const ancho = host.clientWidth, alto = host.clientHeight;
+        if (!ancho || !alto) return;
+        const px = renderer.getPixelRatio();
+        if (renderer.domElement.width !== Math.floor(ancho * px) || renderer.domElement.height !== Math.floor(alto * px)) {
+            renderer.setSize(ancho, alto, false);
+        }
+        camara.aspect = ancho / alto;
+        const centro = cerca ? alturaCabeza : 1.68;
+        camara.position.set(0, centro + .22, (cerca ? 3.6 : 8.3) / Math.min(camara.aspect, 1));
+        camara.lookAt(0, centro, 0);
+        camara.updateProjectionMatrix();
+        renderer.render(escena, camara);
     }
-    function dress() {
-        figure.traverse(mesh => {
-            if (mesh.geometry && mesh.geometry !== sphere) mesh.geometry.dispose();
-        });
-        figure.clear();
-        figure.position.y = 0;
-        const body = joint('torso',0,1.08,0);
-        rig = {body,limbs:[],brows:[],mouths:[]};
-        const data = new FormData(form);
-        const femenino = data.get('modelo') === 'Femenino';
-        const masculino = data.get('modelo') === 'Masculino';
-        body.scale.x = femenino ? .96 : masculino ? 1.095 : 1;
-        const grosorCeja = femenino ? .025 : masculino ? .043 : .035;
-        // Altura del centro, profundidad y radios de la nariz.
-        const nariz = femenino ? [2.53,.478,.082,.085,.083]
-            : masculino ? [2.53,.491,.097,.10,.106] : [2.53,.491,.088,.10,.09];
-        const skin = pieles[data.get('piel')][0], hair = cabellos[data.get('cabello')];
-        const [cloth,trim] = uniformes[data.get('uniforme')];
-        for (const side of [-1,1]) {
-            const x = side*.209;
-            const hip = joint('cadera',x,1.12,0);
-            const knee = joint('rodilla',x,.66,0,hip);
-            const foot = joint('tobillo',x,.21,0,knee);
-            const shoulder = joint('hombro',side*.4,1.88,0,body);
-            const elbow = joint('codo',side*.54,1.55,0,shoulder);
-            part = hip;
-            oval(x,.91,0,.198,.34,.203,trim);
-            part = knee;
-            garment(x,.21,0,[[0,0],[.148,.01],[.153,.08],[.173,.32],[.17,.46],[.12,.51],[0,.53]],1.03,trim);
-            part = foot;
-            oval(x,.16,.073,.185,.135,.29,'#f1eee7');
-            const sole = oval(x,.082,.087,.188,.055,.296,'#bcb8aa');
-            rig.limbs.push({side,hip,knee,foot,sole,shoulder,elbow});
-            for (const z of [.13,.19]) tube([[x-.07,.255,z],[x,.275,z],[x+.07,.255,z]],.011,'#fffdfa');
-            part = shoulder;
-            oval(side*.52,1.62,0,.122,.16,.13,skin,side*.25);
-            garment(side*.51,1.65,0,[[0,0],[.167,0],[.175,.047],[.178,.16],[.14,.25],[0,.29]],1.14,cloth).rotation.z=side*.25;
-            part = elbow;
-            oval(side*.55,1.405,.015,.113,.20,.118,skin);
-            oval(side*.56,1.23,.045,.114,.137,.11,skin);
-            oval(side*.48,1.245,.095,.05,.076,.055,skin);
-        }
-        part = body;
-        const bajoFilipina = femenino
-            ? [[.413,0],[.438,.04],[.378,.28]]
-            : [[.386,0],[.416,.04],[.40,.28]];
-        garment(0,1.04,0,[[0,0],...bajoFilipina,[.435,.55],[.459,.74],[.413,.83],[.196,.934],[.15,.94],[0,.94]],.73,cloth);
-        oval(0,2,0,.18,.23,.18,skin);
-        tube([[-.17,1.979,.102],[-.12,1.929,.22],[0,1.81,.343],[.12,1.929,.22],[.17,1.979,.102]],.023,trim);
-        tube([[.146,1.70,.30],[.155,1.53,.295],[.234,1.51,.268],[.292,1.55,.24],[.293,1.70,.25]],.009,trim);
-        tube([[.146,1.70,.30],[.22,1.70,.286],[.293,1.70,.25]],.016,trim);
-        rig.head = joint('cabeza',0,2.04,0,body);
-        part = rig.head;
-        const cara = oval(0,2.58,0,femenino ? .54 : .55,femenino ? .617 : .64,.49,skin);
-        if (femenino || masculino) {
-            rig.head.scale.set(femenino ? 1.015 : 1.018,femenino ? .99 : .982,femenino ? 1.02 : 1.035);
-            cara.geometry = sphere.clone();
-            const vertices = cara.geometry.attributes.position;
-            for (let i=0; i<vertices.count; i++) {
-                const y = vertices.getY(i);
-                const jaw = Math.max(0,-y);
-                const width = femenino ? 1-.18*jaw+.045*Math.exp(-((y+.17)**2)/.1) : 1+.32*jaw;
-                vertices.setX(i,vertices.getX(i)*width);
+
+    function datos() {
+        const d = new FormData(form);
+        return {
+            modelo: (d.get('modelo') || 'Neutro').toLowerCase(),
+            piel: d.get('piel'), peinado: d.get('peinado'), cabello: d.get('cabello'),
+            uniforme: d.get('uniforme'), bata: d.get('bata'),
+            ...Object.fromEntries(ranuras.map(r => [r, d.get(r)])),
+        };
+    }
+
+    // Prepara el avatar recién cargado: materiales propios (para teñirlos), huesos por nombre y su matriz en
+    // la pose de reposo (para colgar las piezas, que se modelaron en esa pose).
+    function prepararAvatar(gltf, modelo) {
+        const raiz = gltf.scene;
+        raiz.scale.setScalar(ESCALA);
+        const huesos = {}, mallas = [];
+        raiz.traverse(o => {
+            if (o.isBone) {
+                huesos[o.name.replace(/^mixamorig:?/, '')] = o;
+                // La misma escena se reutiliza al volver a este modelo: se regresa a la pose de reposo.
+                if (!o.userData.reposo) o.userData.reposo = [o.position.clone(), o.quaternion.clone(), o.scale.clone()];
+                o.position.copy(o.userData.reposo[0]);
+                o.quaternion.copy(o.userData.reposo[1]);
+                o.scale.copy(o.userData.reposo[2]);
             }
-            cara.geometry.computeVertexNormals();
-        }
-        for (const s of [-1,1]) {
-            oval(s*.53,2.56,0,.104,.145,.085,skin);
-            oval(s*.21,2.65,.416,femenino ? .153 : .141,femenino ? .114 : .14,femenino ? .068 : .080,'#fff7ed',s*.06);
-            oval(s*.205,2.65,.478,.073,.089,.033,'#6c4731');
-            oval(s*.205,2.65,.502,.044,.058,.017,'#28212a');
-            oval(s*.205-.015,2.683,.518,.016,.021,.007,'#ffffff');
-            rig.brows.push(oval(s*.215,2.845,.392,.128,grosorCeja,.041,hair,-s*.09));
-            if (femenino) tube([[s*.077,2.68,.445],[s*.18,2.756,.445],[s*.28,2.752,.445],[s*.348,2.707,.44],[s*.37,2.72,.417]],.009,hair);
-        }
-        oval(0,...nariz,skin);
-        for (const [corner,middle] of [femenino ? [2.426,2.378] : [2.40,2.37],[2.42,2.34],[2.345,2.39]]) {
-            rig.mouths.push(tube([[-.14,corner,.441],[-.07,(corner+middle)/2,.465],[0,middle,.47],[.07,(corner+middle)/2,.465],[.14,corner,.441]],.014,'#864d45'));
-        }
-        const style = data.get('peinado');
-        oval(0,2.91,-.065,.551,style==='rapado'?.325:.39,.474,hair);
-        if (style === 'largo') oval(0,2.54,-.27,.55,.68,.31,hair);
-        if (style === 'ondulado') {
-            for (let i=0;i<13;i++) {
-                const a=i*2*Math.PI/13;
-                oval(.432*Math.cos(a),3.01+.043*Math.cos(3*a),.36*Math.sin(a),.154,.17,.16,hair);
-            }
-        } else if (style === 'recogido') {
-            oval(0,2.98,-.49,.29,.28,.261,hair);
-            oval(-.216,2.986,.262,.28,.128,.168,hair,.46);
-            oval(.199,3.022,.231,.254,.126,.153,hair,-.36);
-            for (const s of [-1,1]) oval(s*.45,2.824,.031,.08,.225,.195,hair,-s*.3);
-        } else if (style !== 'rapado') {
-            for (let i=0;i<5;i++) oval(-.29+i*.13,3.01+i*.016,.242,.145,.20,.16,hair,-.65);
-        }
-        if (data.get('rostro')==='lentes') {
-            for (const s of [-1,1]) {
-                const rim = [];
-                for (let i=0;i<=20;i++) {
-                    const a=i*Math.PI/10;
-                    rim.push([s*.215+.165*Math.cos(a),2.65+.145*Math.sin(a),.53]);
+            if (o.isMesh && !o.userData.preparada) {
+                o.userData.preparada = true;
+                o.material = o.material.clone();
+                o.frustumCulled = false;
+                const nombre = o.material.name.toLowerCase();
+                if (nombre.startsWith('ojo')) {
+                    o.material.transparent = true;
+                    o.material.depthWrite = false;
+                    o.material.alphaTest = 0;
+                    o.renderOrder = 1;
                 }
-                tube(rim,.016,'#38414b');
-                tube([[s*.37,2.67,.53],[s*.50,2.70,.22],[s*.53,2.69,0]],.014,'#38414b');
             }
-            tube([[-.055,2.68,.53],[0,2.70,.54],[.055,2.68,.53]],.012,'#38414b');
+            if (o.isMesh) mallas.push(o);
+        });
+        figura.add(raiz);
+        figura.updateMatrixWorld(true);
+        const inversaFigura = figura.matrixWorld.clone().invert();
+        const reposo = {};
+        for (const [nombre, hueso] of Object.entries(huesos)) {
+            reposo[nombre] = inversaFigura.clone().multiply(hueso.matrixWorld);
         }
-        if (data.get('cuello')==='estetoscopio') {
-            part = body;
-            tube([[-.19,2.01,.04],[-.24,1.94,.20],[-.28,1.8,.274],[-.22,1.55,.30],[0,1.54,.34],[.13,1.83,.32],[.20,1.94,.215],[.19,2.01,.04]],.024,'#293d4b');
-            oval(-.18,1.54,.321,.068,.069,.025,'#acb7ba');
+        const cabeza = huesos.Head ? huesos.Head.getWorldPosition(new THREE.Vector3()).y : 2.6;
+        alturaCabeza = cabeza + .2;
+        return {modelo, raiz, huesos, reposo, mallas, mezclador:new THREE.AnimationMixer(raiz), acciones:{}};
+    }
+
+    // Las animaciones de Mixamo traen rotaciones absolutas de cada hueso (como las aplica Unity con Generic):
+    // se usan tal cual. La posición de la cadera se escala a la del avatar y se le quita el avance (el avatar
+    // camina en su lugar); las demás posiciones y escalas se descartan (cambiarían las proporciones).
+    function adaptarClip(clip, origen) {
+        const caderaAvatar = avatar.huesos.Hips;
+        const caderaOrigen = origen.getObjectByName(caderaAvatar.name);
+        const pistas = [];
+        for (const pista of clip.tracks) {
+            const [nodo, propiedad] = pista.name.split('.');
+            if (!avatar.raiz.getObjectByName(nodo)) continue;
+            if (propiedad === 'quaternion') {
+                pistas.push(pista.clone());
+            } else if (propiedad === 'position' && nodo === caderaAvatar.name && caderaOrigen) {
+                const p = pista.clone();
+                const factor = caderaAvatar.position.length() / caderaOrigen.position.length();
+                const reposo = caderaAvatar.position.toArray();
+                const arriba = reposo.map(Math.abs).indexOf(Math.max(...reposo.map(Math.abs)));
+                const v = p.values, n = v.length / 3;
+                for (let eje = 0; eje < 3; eje++) {
+                    const inicio = v[eje], fin = v[(n - 1) * 3 + eje];
+                    for (let i = 0; i < n; i++) {
+                        const k = i * 3 + eje;
+                        v[k] = eje === arriba
+                            ? v[k] * factor
+                            : (v[k] - (inicio + (fin - inicio) * i / Math.max(1, n - 1))) * factor + reposo[eje];
+                    }
+                }
+                pistas.push(p);
+            }
         }
-        pose();
+        return new THREE.AnimationClip(clip.name, clip.duration, pistas);
+    }
+
+    function ponerMovimiento(nombre, inmediato) {
+        if (!avatar || !animaciones) return;
+        let a = avatar.acciones[nombre];
+        if (!a) {
+            const clip = animaciones.animations.find(c => c.name === nombre);
+            if (!clip) return;
+            a = avatar.mezclador.clipAction(adaptarClip(clip, animaciones.scene));
+            if (nombre === 'saltar') a.setLoop(THREE.LoopRepeat);
+            avatar.acciones[nombre] = a;
+        }
+        const anterior = Object.values(avatar.acciones).find(x => x !== a && x.isRunning());
+        a.reset().play();
+        if (anterior && !inmediato) a.crossFadeFrom(anterior, .35, false);
+        else if (anterior) anterior.stop();
+    }
+
+    // Cuelga una pieza (peinado o aditamento) de su hueso conservando su lugar en la pose de reposo.
+    function colgar(gltf, objeto) {
+        const nombreHueso = huesoDe[objeto];
+        const hueso = avatar.huesos[nombreHueso];
+        if (!hueso) return null;
+        const pieza = gltf.scene.clone(true);
+        pieza.traverse(o => {
+            if (!o.isMesh) return;
+            o.material = o.material.clone();
+            o.frustumCulled = false;
+            if (o.material.name.toLowerCase().startsWith('mica')) {
+                o.material.transparent = true;
+                o.material.opacity = .18;
+                o.material.depthWrite = false;
+                o.material.color.set('#dfe8ee');
+                o.material.map = null;
+            }
+        });
+        const enFigura = new THREE.Matrix4().makeScale(ESCALA, ESCALA, ESCALA).multiply(pieza.matrix);
+        const local = avatar.reposo[nombreHueso].clone().invert().multiply(enFigura);
+        local.decompose(pieza.position, pieza.quaternion, pieza.scale);
+        hueso.add(pieza);
+        return pieza;
+    }
+
+    async function montar(ranura, id, archivo, objeto) {
+        const actual = montados.get(ranura);
+        if (actual && actual.id === id && actual.modelo === avatar.modelo) return actual.objeto;
+        if (actual) {
+            actual.objeto?.removeFromParent();
+            montados.delete(ranura);
+        }
+        if (!id) return null;
+        const modelo = avatar.modelo;
+        const gltf = await cargar(archivo + '_' + modelo);
+        if (!avatar || avatar.modelo !== modelo) return null;
+        const repetido = montados.get(ranura);
+        if (repetido) repetido.objeto?.removeFromParent();
+        const pieza = colgar(gltf, objeto);
+        montados.set(ranura, {id, modelo, objeto:pieza});
+        return pieza;
+    }
+
+    // Pinta con un color plano las mallas cuyo material empieza con alguno de los prefijos (todas, sin
+    // prefijos), como el juego (MaterialPropertyBlock sobre un material sin textura de color).
+    function tenir(raiz, prefijos, color) {
+        raiz?.traverse(o => {
+            if (!o.isMesh) return;
+            const nombre = o.material.name.toLowerCase();
+            if (prefijos && !prefijos.some(z => nombre.startsWith(z))) return;
+            o.material.color.set(color);
+            if (o.material.map) {
+                o.material.map = null;
+                o.material.needsUpdate = true;
+            }
+        });
+    }
+
+    async function vestir() {
+        const peticion = ++ultimaPeticion;
+        const d = datos();
+        aviso.hidden = false;
+        try {
+            if (!avatar || avatar.modelo !== d.modelo) {
+                const [gltf, anim] = await Promise.all([cargar('avatar_' + d.modelo), cargar('animaciones')]);
+                if (peticion !== ultimaPeticion) return;
+                if (avatar) {
+                    avatar.mezclador.stopAllAction();
+                    avatar.raiz.removeFromParent();
+                }
+                for (const m of montados.values()) m.objeto?.removeFromParent();
+                montados.clear();
+                animaciones = anim;
+                avatar = prepararAvatar(gltf, d.modelo);
+                ponerMovimiento(accion, true);
+            }
+            tenir(avatar.raiz, ['piel', 'cara'], colores.piel[d.piel]);
+            tenir(avatar.raiz, ['pecho', 'piernas'], colores.uniforme[d.uniforme]);
+            for (const malla of avatar.mallas) {
+                if (malla.material.name.toLowerCase().startsWith('bata')) malla.visible = d.bata !== 'ninguna';
+            }
+            const tareas = [montar('peinado', d.peinado, 'peinado_' + d.peinado, 'peinado')];
+            for (const ranura of ranuras) {
+                const id = d[ranura] && d[ranura] !== 'ninguno' ? d[ranura] : null;
+                tareas.push(montar(ranura, id, id, id));
+            }
+            await Promise.all(tareas);
+            if (peticion !== ultimaPeticion) return;
+            const pelo = montados.get('peinado')?.objeto;
+            if (pelo) {
+                tenir(pelo, null, colores.cabello[d.cabello]);
+                pelo.visible = !montados.get('cabeza')?.objeto;
+            }
+            mostrar3D();
+        } catch (e) {
+            console.error('[Vestidor] No se pudo cargar el modelo 3D', e);
+            if (!avatar) volverAl2D();
+        } finally {
+            if (peticion === ultimaPeticion) aviso.hidden = true;
+            render();
+        }
+    }
+
+    let visible3D = false;
+    function mostrar3D() {
+        if (visible3D) return;
+        visible3D = true;
+        renderer.domElement.setAttribute('role', 'img');
+        renderer.domElement.setAttribute('aria-label', 'Vista tridimensional del avatar');
+        host.append(renderer.domElement);
+        retrato.hidden = true;
+        controles.hidden = false;
+        ensayo.hidden = false;
+        reproducir(!menosMovimiento.matches);
+    }
+    function volverAl2D() {
+        reproducir(false);
+        renderer.domElement.remove();
+        retrato.hidden = false;
+        controles.hidden = true;
+        ensayo.hidden = true;
+        visible3D = false;
+    }
+
+    let cuadro = 0;
+    function tic() {
+        const dt = Math.min(reloj.getDelta(), .08);
+        avatar?.mezclador.update(dt);
         render();
+        cuadro = requestAnimationFrame(tic);
     }
-    // Cada pose parte de los mismos pivotes. Cambiar de prenda conserva la fase.
-    function pose() {
-        const running = action === 'correr';
-        const walking = action === 'caminar';
-        const happy = action === 'alegria';
-        const sad = action === 'tristeza';
-        const jump = action === 'saltar';
-        const cycle = elapsed * (running ? 9 : 5);
-        const beat = Math.sin(cycle);
-        const jumpPhase = (elapsed % 1.8) / 1.8;
-        const flight = jump && jumpPhase > .25 && jumpPhase < .75
-            ? Math.sin(Math.PI * (jumpPhase-.25)*2) : 0;
-        const crouch = jump ? Math.max(0,Math.sin(jumpPhase*4*Math.PI)) : 0;
-        const {body,head,limbs,brows,mouths} = rig;
-        figure.position.y = 0;
-        const sigh = sad ? Math.sin(elapsed*2.1) : 0;
-        body.rotation.set(sad ? .16+.045*sigh : (running ? .16 : .08*crouch),0,0);
-        head.rotation.set(sad ? .22+.065*sigh : (happy ? -.12 : 0),0,happy ? .10*beat : 0);
-        mouths.forEach((mouth,i) => { mouth.visible = i === (happy ? 1 : sad ? 2 : 0); });
-        for (let i=0;i<limbs.length;i++) {
-            const {side,hip,knee,foot,shoulder,elbow} = limbs[i];
-            const stride = side*beat;
-            const gait = walking || running;
-            const swing = running ? .92 : .54;
-            hip.rotation.x = gait ? swing*stride : -.53*crouch-.29*flight;
-            knee.rotation.x = gait ? (.10 + Math.max(0,side*Math.cos(cycle))*(running ? 1.32 : .65)) : 1.04*crouch+.68*flight;
-            foot.rotation.x = -.64*(hip.rotation.x+knee.rotation.x);
-            shoulder.rotation.x = gait ? -swing*stride : (sad ? .11 : -.2*crouch);
-            shoulder.rotation.z = side*(happy ? 2.22+.12*beat : (.07+1.23*flight));
-            elbow.rotation.x = running ? -1.08 : happy ? -.48 : -.14;
-            brows[i].rotation.z = side*(sad ? -.34 : happy ? .10 : -.09);
-            brows[i].position.y = .805 + (happy ? .045 : sad ? .022 : 0);
-        }
-        // Apoyar la suela más baja en el pedestal incluso al flexionar las rodillas.
-        figure.updateMatrixWorld(true);
-        let bottom = Infinity;
-        for (const limb of limbs) {
-            const m = limb.sole.matrixWorld.elements;
-            bottom = Math.min(bottom,m[13]-Math.hypot(m[1],m[5],m[9]));
-        }
-        figure.position.y = .022-bottom+.42*flight+(running ? .06*beat*beat : 0);
+    function reproducir(iniciar) {
+        reproduciendo = iniciar;
+        cancelAnimationFrame(cuadro);
+        reloj.getDelta();
+        if (iniciar && !document.hidden) cuadro = requestAnimationFrame(tic);
+        else render();
+        pausa.disabled = false;
+        pausa.textContent = iniciar ? 'Pausar' : 'Reproducir';
     }
-    dress();
-    renderer.domElement.setAttribute('role','img');
-    renderer.domElement.setAttribute('aria-label','Vista tridimensional del avatar');
-    host.append(renderer.domElement);
-    canvas.hidden = true;
-    const controls = document.querySelector('#camara');
-    controls.hidden = false;
-    const rehearsal = document.querySelector('#ensayo');
-    const selector = document.querySelector('#movimiento');
-    const pause = document.querySelector('#pausa');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let playing = false;
-    let frame = 0;
-    let previousTime = null;
-    rehearsal.hidden = false;
-    function tick(now) {
-        if (previousTime !== null) elapsed += Math.min((now-previousTime)/1000,.08);
-        previousTime = now;
-        pose();
-        render();
-        frame = requestAnimationFrame(tick);
-    }
-    function playback(start) {
-        playing = start;
-        cancelAnimationFrame(frame);
-        previousTime = null;
-        if (start && !document.hidden) frame = requestAnimationFrame(tick);
-        pause.disabled = action === 'reposo';
-        pause.textContent = start || pause.disabled ? 'Pausar' : 'Reproducir';
-    }
+
     selector.addEventListener('change', () => {
-        action = selector.value;
-        elapsed = reducedMotion.matches ? .20 : 0;
-        if (action === 'saltar' && reducedMotion.matches) elapsed = .90;
-        pose();
+        accion = selector.value;
+        ponerMovimiento(accion);
         zoom(false);
-        playback(action !== 'reposo' && !reducedMotion.matches);
+        if (menosMovimiento.matches) {
+            avatar?.mezclador.update(.5);
+            render();
+        } else {
+            reproducir(true);
+        }
     });
-    pause.addEventListener('click', () => playback(!playing));
-    document.addEventListener('visibilitychange', () => playback(playing));
-    function zoom(value) {
-        close = value;
-        controls.querySelector('[data-vista="zoom"]').textContent = close ? 'Ver cuerpo' : 'Ver rostro';
+    pausa.addEventListener('click', () => reproducir(!reproduciendo));
+    document.addEventListener('visibilitychange', () => reproducir(reproduciendo));
+    function zoom(valor) {
+        cerca = valor;
+        controles.querySelector('[data-vista="zoom"]').textContent = cerca ? 'Ver cuerpo' : 'Ver rostro';
         render();
     }
-    controls.addEventListener('click', event => {
-        const action = event.target.dataset.vista;
-        if (action==='zoom') zoom(!close);
-        if (action==='izquierda' || action==='derecha') {
-            figure.rotation.y += (action==='izquierda' ? -1 : 1)*Math.PI/6;
+    controles.addEventListener('click', evento => {
+        const vista = evento.target.dataset.vista;
+        if (vista === 'zoom') zoom(!cerca);
+        if (vista === 'izquierda' || vista === 'derecha') {
+            figura.rotation.y += (vista === 'izquierda' ? -1 : 1) * Math.PI / 6;
             render();
         }
     });
-    for (const tab of tabs) tab.addEventListener('click', () => zoom(tab.dataset.seccion==='Apariencia'));
-    let previousX;
-    const viewport = renderer.domElement;
-    viewport.style.touchAction='pan-y';
-    viewport.addEventListener('pointerdown', e => { previousX=e.clientX; viewport.setPointerCapture(e.pointerId); });
-    viewport.addEventListener('lostpointercapture', () => { previousX=undefined; });
-    viewport.addEventListener('pointermove', e => {
-        if (previousX === undefined) return;
-        figure.rotation.y += (e.clientX-previousX)*.012;
-        previousX=e.clientX;
+    for (const pestana of pestanas) pestana.addEventListener('click', () => zoom(pestana.dataset.seccion === 'Apariencia'));
+    let xAnterior;
+    const lienzo = renderer.domElement;
+    lienzo.style.touchAction = 'pan-y';
+    lienzo.addEventListener('pointerdown', e => { xAnterior = e.clientX; lienzo.setPointerCapture(e.pointerId); });
+    lienzo.addEventListener('lostpointercapture', () => { xAnterior = undefined; });
+    lienzo.addEventListener('pointermove', e => {
+        if (xAnterior === undefined) return;
+        figura.rotation.y += (e.clientX - xAnterior) * .012;
+        xAnterior = e.clientX;
         render();
     });
-    form.addEventListener('change', dress);
+    lienzo.addEventListener('webglcontextlost', volverAl2D);
+    form.addEventListener('change', vestir);
     new ResizeObserver(render).observe(host);
-    viewport.addEventListener('webglcontextlost', () => {
-        playback(false);
-        rehearsal.hidden=true;
-        canvas.hidden=false;
-        viewport.hidden=true;
-        controls.hidden=true;
-    });
-})();
+    vestir();
+}
